@@ -1,6 +1,6 @@
 // The production build injects a complete, versioned list, including lazy-loaded pages.
-const VERSION = '0b7ce3fbcbab4274';
-const PRECACHE = ["art/assessment-bamboo-640w.webp","art/assessment-bamboo.webp","art/autumn.webp","art/broth.webp","art/cranes.webp","art/dew.webp","art/diet-botanical-640w.webp","art/diet-botanical.webp","art/dusk.webp","art/forest.webp","art/hero-landscape-640w.webp","art/hero-landscape.webp","art/journal-scroll-640w.webp","art/journal-scroll.webp","art/kitchen.webp","art/menu.webp","art/moon.webp","art/movement.webp","art/notebook.webp","art/rest.webp","art/rituals.webp","art/single-crane.webp","art/spring.webp","art/summer.webp","art/tea.webp","art/winter.webp","assets/AssessmentView-DGQup62v.js","assets/DietStudioView-AQtUhKEd.js","assets/GlobalSearchModal-CflADTz4.js","assets/HealthReportModal-B_mJPLmS.js","assets/JournalView-CbvqJ6Qi.js","assets/PracticeView-Cr0HhYj0.js","assets/SharePosterModal-DDQcvqjg.js","assets/auricularAndMoxa-Cf9xTGAX.js","assets/everydayFoods-BEyu9Qzd.js","assets/footSoakData-BcfssJTn.js","assets/icons-vendor-DTEXEcSX.js","assets/index-CTys42si.css","assets/index-Ct14BJVB.js","assets/patternReasoning-kvleMD37.js","assets/react-vendor-YQh7oD7z.js","assets/rolldown-runtime-Dl_DZoUm.js","assets/sanjiaoEngine-B8z5Fs5K.js","assets/tcm-core-data-DXkOFFAh.js","assets/tcmLessons-B4-ZkjkD.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest"];
+const VERSION = '14517e9ff1bca30b';
+const PRECACHE = ["art/assessment-bamboo-640w.webp","art/assessment-bamboo.webp","art/autumn.webp","art/broth.webp","art/cranes.webp","art/dew.webp","art/diet-botanical-640w.webp","art/diet-botanical.webp","art/dusk.webp","art/forest.webp","art/hero-landscape-640w.webp","art/hero-landscape.webp","art/journal-scroll-640w.webp","art/journal-scroll.webp","art/kitchen.webp","art/menu.webp","art/moon.webp","art/movement.webp","art/notebook.webp","art/rest.webp","art/rituals.webp","art/single-crane.webp","art/spring.webp","art/summer.webp","art/tea.webp","art/winter.webp","assets/AssessmentView-TvaT5e6W.js","assets/DietStudioView-CRKA57RL.js","assets/GlobalSearchModal-CCP-l_IV.js","assets/HealthReportModal-81Uey7gQ.js","assets/JournalView-DId8sMCN.js","assets/PracticeView-CnW3PpG7.js","assets/SharePosterModal-DLPGRcuM.js","assets/auricularAndMoxa-Cf9xTGAX.js","assets/everydayFoods-BEyu9Qzd.js","assets/footSoakData-BcfssJTn.js","assets/icons-vendor-DTEXEcSX.js","assets/index-D2BaOFVL.js","assets/index-DgPdsO2-.css","assets/patternReasoning-kvleMD37.js","assets/react-vendor-YQh7oD7z.js","assets/rolldown-runtime-Dl_DZoUm.js","assets/sanjiaoEngine-B8z5Fs5K.js","assets/tcm-core-data-DXkOFFAh.js","assets/tcmLessons-B4-ZkjkD.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest"];
 const prefix = 'suwen-rhythm-' + self.registration.scope + ':';
 const current = prefix + VERSION;
 const index = new URL('index.html', self.registration.scope).href;
@@ -11,7 +11,14 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(current);
-      await cache.addAll([...resources].map((url) => new Request(url, { cache: 'reload' })));
+      // Keep the foreground responsive on slow connections. Activate only after all files arrive.
+      const urls = [...resources];
+      for (let start = 0; start < urls.length; start += 3) {
+        const batch = urls.slice(start, start + 3);
+        await cache.addAll(
+          batch.map((url) => new Request(url, { cache: 'no-cache', priority: 'low' })),
+        );
+      }
       await self.skipWaiting();
     })(),
   );
